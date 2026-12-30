@@ -5,12 +5,36 @@ name: Publicar
 on:
   push:
     tags: ["v*"]
+    branches: [main] # sin etiqueta solo se hacen las pruebas
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  probar:
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - run: cd revelador/go && go vet ./... && go test ./...
+      - name: Compilar y ejecutar el revelador
+        run: |
+          revelador/empaquetar.sh zips
+          s=Linux; [ "$RUNNER_OS" = macOS ] && s=macOS
+          unzip -q "zips/OnlyFarms-Revelador-$s.zip" -d probado
+          revelador/prueba.sh probado/OnlyFarms-Revelador/OnlyFarms-Revelador
+
   publicar:
+    if: github.ref_type == 'tag'
+    needs: probar
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -33,9 +57,14 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           GH_API_TOKEN: ${{ github.token }}
 
-      - name: Adjuntar el revelador
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Adjuntar los reveladores
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          zip -qr OnlyFarms-Revelador.zip OnlyFarms-Revelador
-          gh release upload "$GITHUB_REF_NAME" OnlyFarms-Revelador.zip --clobber
+          revelador/empaquetar.sh "$RUNNER_TEMP/zips"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/zips/*.zip --clobber

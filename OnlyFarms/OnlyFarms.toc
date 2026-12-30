@@ -1,18 +1,27 @@
 ## Interface: 16001
 ## Title: |cffb58cffOnly|rFarms
 ## Notes: Parodia para roleplayers: galerías de fotos del juego y encargos, en un móvil dentro de WoW Forever.
+## Notes-enUS: A phone parody for roleplayers: in-game photo galleries and photo requests, inside WoW Forever.
+## Notes-frFR: Parodie pour rôlistes : galeries de photos du jeu et commandes, sur un téléphone dans WoW Forever.
+## Notes-deDE: Parodie für Rollenspieler: Fotogalerien aus dem Spiel und Aufträge, auf einem Handy in WoW Forever.
+## Notes-ruRU: Пародия для ролевиков: галереи игровых фото и заказы в телефоне внутри WoW Forever.
 ## Version: @project-version@
 ## Category: Roleplay
 ## IconTexture: Interface\AddOns\OnlyFarms\img\round.tga
 ## SavedVariables: OnlyFarmsDB
 ## AddonCompartmentFunc: OnlyFarms_Toggle
 
+Lang.lua
+Texts.lua
 Codec.lua
 Carrete.lua
 Latido.lua
 Reel.lua
+Filters.lua
 Canvas.lua
 Net.lua
+Wall.lua
+Admin.lua
 Themes.lua
 UI.lua
 Camera.lua

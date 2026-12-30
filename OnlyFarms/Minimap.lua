@@ -1,5 +1,6 @@
 -- Botón del minimapa. Clic: abrir el móvil. Clic derecho: cámara. Arrastrar: moverlo por el borde.
 local ADDON, OF = ...
+local L, N = OF.L, OF.N
 local M = {}
 OF.Minimap = M
 local btn
@@ -53,12 +54,12 @@ local function tooltip()
 	GameTooltip:SetOwner(btn, "ANCHOR_LEFT")
 	GameTooltip:AddLine("OnlyFarms")
 	local n = newOrders()
-	if n > 0 then GameTooltip:AddLine(n == 1 and "Tienes 1 encargo nuevo" or ("Tienes %d encargos nuevos"):format(n), 1, .82, .4) end
+	if n > 0 then GameTooltip:AddLine(N(n, "Tienes %s encargo nuevo", "Tienes %s encargos nuevos"), 1, .82, .4) end
 	local q = newRequests()
-	if q > 0 then GameTooltip:AddLine(q == 1 and "1 persona pide acceso" or ("%d personas piden acceso"):format(q), 1, .82, .4) end
-	GameTooltip:AddLine("Clic: abrir el móvil", 1, 1, 1)
-	GameTooltip:AddLine("Clic derecho: hacer una foto", 1, 1, 1)
-	GameTooltip:AddLine("Arrastrar: mover el botón", 1, 1, 1)
+	if q > 0 then GameTooltip:AddLine(N(q, "%s persona pide acceso", "%s personas piden acceso"), 1, .82, .4) end
+	GameTooltip:AddLine(L"Clic: abrir el móvil", 1, 1, 1)
+	GameTooltip:AddLine(L"Clic derecho: hacer una foto", 1, 1, 1)
+	GameTooltip:AddLine(L"Arrastrar: mover el botón", 1, 1, 1)
 	GameTooltip:Show()
 end
 
@@ -71,7 +72,7 @@ end
 function M.Toggle()
 	OF.db.minimap.hide = not OF.db.minimap.hide
 	M.Update()
-	OF.Print(OF.db.minimap.hide and "Botón del minimapa oculto. Escribe /of minimapa para recuperarlo." or "Botón del minimapa visible.")
+	OF.Print(OF.db.minimap.hide and L"Botón del minimapa oculto. Escribe /of minimapa para recuperarlo." or L"Botón del minimapa visible.")
 end
 
 function M.Init()

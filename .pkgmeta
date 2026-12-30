@@ -9,5 +9,6 @@ manual-changelog:
 
 ignore:
   - OnlyFarms-Revelador
+  - revelador
   - docs
   - README.md

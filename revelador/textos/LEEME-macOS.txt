@@ -1,0 +1,32 @@
+REVELADOR DE ONLYFARMS (macOS)
+
+Solo hace falta para publicar fotos. Para ver las de otros basta con el addon.
+
+1. Instala antes el addon OnlyFarms.
+2. Guarda esta carpeta en un sitio que vayas a conservar, por ejemplo Documentos.
+3. Haz doble clic en OnlyFarms-Revelador.
+4. La primera vez macOS lo bloquea, porque no está registrado en Apple. Si confías en él, abre Ajustes del Sistema, Privacidad y seguridad, baja del todo y pulsa "Abrir igualmente".
+5. Se abre una ventana de Terminal y se crea el acceso "OnlyFarms" en tu escritorio. A partir de ahí, usa ese acceso.
+6. Deja la ventana abierta mientras juegas. Se cierra solo 10 minutos después de cerrar el juego.
+
+Si no encuentra el juego, arrastra la carpeta World of Warcraft a la ventana y pulsa Intro.
+
+Lee la carpeta Screenshots de WoW Forever, guarda las fotos convertidas en la carpeta del addon y no usa internet.
+Para quitarlo, borra esta carpeta y el acceso del escritorio.
+
+
+ONLYFARMS DARKROOM (macOS)
+
+You only need it to publish photos. To view other people's, the addon is enough.
+
+1. Install the OnlyFarms addon first.
+2. Keep this folder somewhere permanent, such as Documents.
+3. Double-click OnlyFarms-Revelador.
+4. The first time, macOS blocks it because it isn't registered with Apple. If you trust it, open System Settings, Privacy & Security, scroll down and click "Open Anyway".
+5. A Terminal window opens and an "OnlyFarms" shortcut appears on your desktop. Use it from then on.
+6. Keep the window open while you play. It closes by itself 10 minutes after the game.
+
+If it can't find the game, drag the World of Warcraft folder into the window and press Enter.
+
+It reads the WoW Forever Screenshots folder, saves the converted photos in the addon folder and doesn't use the internet.
+To remove it, delete this folder and the desktop shortcut.

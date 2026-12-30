@@ -1,6 +1,7 @@
 -- Carrete: fotos que ha convertido el revelador, el programa del escritorio.
 -- El juego solo lee archivos al cargar la interfaz, así que todo esto se sabe en ese momento.
 local _, OF = ...
+local L = OF.L
 OF.Reel = OF.Reel or {}
 local beat = OF.Latido or 0
 OF.Alive = math.abs(time() - beat) < 45 -- el revelador deja la hora cada pocos segundos
@@ -41,18 +42,19 @@ function OF.ReelLogin()
 	for _, r in ipairs(OF.Reel) do OF.db.pending[r.s] = nil end
 	for s, t in pairs(OF.db.pending) do if time() - t > 2 * 86400 then OF.db.pending[s] = nil end end
 	if OF.db.reopen then
+		local to = OF.db.reopen
 		OF.db.reopen = nil
 		OF.UI.Ensure(true)
-		OF.UI.Go("nueva")
+		OF.UI.Go(to == true and "nueva" or to)
 	elseif not OF.Alive and (OF.Pending() > 0 or #OF.db.photos > 0) then
 		C_Timer.After(6, function()
-			OF.UI.Banner("El revelador está cerrado", "Si vas a hacer fotos, abre «OnlyFarms» en tu escritorio", "nueva")
+			OF.UI.Banner(L"El revelador está cerrado", L"Si vas a hacer fotos, abre «OnlyFarms» en tu escritorio", "nueva")
 		end)
 	end
 end
 
 function OF.Develop()
-	if InCombatLockdown() then OF.UI.Banner("En combate", "Espera a que termine para revelar.") return end
+	if InCombatLockdown() then OF.UI.Banner(L"En combate", L"Espera a que termine para revelar.") return end
 	OF.db.reopen = true
 	ReloadUI()
 end

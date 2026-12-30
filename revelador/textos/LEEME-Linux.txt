@@ -1,0 +1,30 @@
+REVELADOR DE ONLYFARMS (Linux, 64 bits)
+
+Solo hace falta para publicar fotos. Para ver las de otros basta con el addon.
+
+1. Instala antes el addon OnlyFarms.
+2. Guarda esta carpeta en un sitio que vayas a conservar.
+3. Abre un terminal en ella y ejecuta: ./OnlyFarms-Revelador
+4. Se crea el acceso "OnlyFarms" en el menú de aplicaciones y en el escritorio. A partir de ahí, usa ese acceso.
+5. Deja la ventana abierta mientras juegas. Se cierra solo 10 minutos después de cerrar el juego.
+
+Busca el juego en Wine, Lutris, Steam (Proton), Bottles, Faugus y PortProton. Si no lo encuentra, arrastra la carpeta World of Warcraft a la ventana y pulsa Intro.
+
+Lee la carpeta Screenshots de WoW Forever, guarda las fotos convertidas en la carpeta del addon y no usa internet.
+Para quitarlo, borra esta carpeta, el acceso del escritorio y ~/.local/share/applications/onlyfarms.desktop.
+
+
+ONLYFARMS DARKROOM (Linux, 64-bit)
+
+You only need it to publish photos. To view other people's, the addon is enough.
+
+1. Install the OnlyFarms addon first.
+2. Keep this folder somewhere permanent.
+3. Open a terminal in it and run: ./OnlyFarms-Revelador
+4. An "OnlyFarms" shortcut appears in your applications menu and on your desktop. Use it from then on.
+5. Keep the window open while you play. It closes by itself 10 minutes after the game.
+
+It looks for the game in Wine, Lutris, Steam (Proton), Bottles, Faugus and PortProton. If it can't find it, drag the World of Warcraft folder into the window and press Enter.
+
+It reads the WoW Forever Screenshots folder, saves the converted photos in the addon folder and doesn't use the internet.
+To remove it, delete this folder, the desktop shortcut and ~/.local/share/applications/onlyfarms.desktop.

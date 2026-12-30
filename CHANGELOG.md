@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.14.0-beta
+
+- Revelador para Mac y Linux, además de Windows.
+- Español, inglés, francés, alemán y ruso. Se elige en Ajustes.
+- Muro con las fotos gratis más valoradas y los creadores con más seguidores.
+- Ocho filtros que no tocan la foto original.
+- Denuncias al administrador y expulsión de personajes.
+- Normas que se aceptan antes de abrir el perfil, con lo que puede ver el administrador.
+
 ## 0.11.1-beta
 
 Primera versión pública de prueba.

@@ -1,5 +1,6 @@
 -- Modo cámara: oculta la interfaz, muestra un visor cuadrado y hace la captura del juego.
 local _, OF = ...
+local L, N = OF.L, OF.N
 local Cam = { shots = 0 }
 OF.Camera = Cam
 local UI = OF.UI
@@ -39,9 +40,9 @@ local function names()
 end
 
 local function labels()
-	root.pose:Label("Pose: " .. POSES[pose][2])
-	root.time:Label(TIMES[delay] == 0 and "Sin espera" or "Espera: " .. TIMES[delay] .. " s")
-	root.names:Label(hideNames and "Nombres: no" or "Nombres: sí")
+	root.pose:Label((L"Pose: %s"):format(L(POSES[pose][2])))
+	root.time:Label(TIMES[delay] == 0 and L"Sin espera" or (L"Espera: %d s"):format(TIMES[delay]))
+	root.names:Label(hideNames and L"Nombres: no" or L"Nombres: sí")
 end
 
 local function build()
@@ -74,7 +75,7 @@ local function build()
 	s:SetScript("OnClick", function() Cam.Shoot() end)
 	root.shutter = s
 	root.names = K.Button(bar, 394, 19, 126, 38, "", function() hideNames = not hideNames; names(); labels() end)
-	root.exit = K.Button(bar, 528, 19, 150, 38, "Terminar", function() Cam.Close() end)
+	root.exit = K.Button(bar, 528, 19, 150, 38, L"Terminar", function() Cam.Close() end)
 
 	root:SetScript("OnUpdate", function(_, dt)
 		if not root.left then return end
@@ -142,13 +143,13 @@ local function chrome(shown) guide:SetShown(shown); bar:SetShown(shown); root.ms
 function Cam.Open()
 	if active then return end
 	UI.Ensure()
-	if InCombatLockdown() then UI.Banner("En combate", "Espera a que termine para abrir la cámara.") return end
+	if InCombatLockdown() then UI.Banner(L"En combate", L"Espera a que termine para abrir la cámara.") return end
 	if not root then build() end
 	active, busy, Cam.shots = true, false, 0
 	names(); labels(); layout()
 	root.left = nil
 	root.count:SetText("")
-	root.msg:SetText(OF.Alive and "Encuadra dentro del cuadrado. Escape para salir." or "Abre «OnlyFarms» en tu escritorio para poder revelar las fotos.")
+	root.msg:SetText(OF.Alive and L"Encuadra dentro del cuadrado. Escape para salir." or L"Abre «OnlyFarms» en tu escritorio para poder revelar las fotos.")
 	chrome(true)
 	UIParent:Hide()
 	root:Show()
@@ -186,7 +187,42 @@ function Cam.Done(ok)
 	end
 	if not active then return end
 	chrome(true)
-	root.msg:SetText(ok and ("Foto guardada. Llevas %d."):format(Cam.shots) or "No se pudo guardar la captura. Prueba otra vez.")
+	root.msg:SetText(ok and (L"Foto guardada. Llevas %d."):format(Cam.shots) or L"No se pudo guardar la captura. Prueba otra vez.")
+end
+
+-- Prueba para las fotos animadas: seis capturas seguidas y cuánto tarda el juego en cada una.
+function Cam.Burst()
+	if active or Cam.burst or InCombatLockdown() then return end
+	local b = { ms = {}, worst = 0, ok = 0 }
+	Cam.burst = b
+	put("screenshotQuality", "10")
+	put("screenshotFormat", "jpeg")
+	local f = CreateFrame("Frame")
+	f:RegisterEvent("SCREENSHOT_SUCCEEDED")
+	f:RegisterEvent("SCREENSHOT_FAILED")
+	local n, wait, sent, begun = 0, .3, nil, GetTime()
+	f:SetScript("OnEvent", function(_, e)
+		if not sent then return end
+		b.ms[#b.ms + 1] = math.floor((GetTime() - sent) * 1000 + .5)
+		if e == "SCREENSHOT_SUCCEEDED" then b.ok = b.ok + 1 end
+		sent = nil
+	end)
+	f:SetScript("OnUpdate", function(_, dt)
+		if n > 0 then b.worst = math.max(b.worst, math.floor(dt * 1000)) end
+		wait = wait - dt
+		if sent and GetTime() - sent < 3 then return end
+		if wait > 0 then return end
+		if n < 6 then n, wait, sent = n + 1, .2, GetTime(); Screenshot() return end
+		f:SetScript("OnUpdate", nil)
+		f:UnregisterAllEvents()
+		Cam.Restore()
+		UIParent:Show()
+		Cam.burst = nil
+		b.total = math.floor((GetTime() - begun) * 1000)
+		OF.db.burst = b
+		OF.Print((L"Prueba de ráfaga: %d de 6 capturas en %.1f s. Pausa más larga: %d ms. Por captura: %s ms."):format(b.ok, b.total / 1000, b.worst, table.concat(b.ms, ", ")))
+	end)
+	UIParent:Hide()
 end
 
 function Cam.Close()
@@ -199,5 +235,5 @@ function Cam.Close()
 	if not UIParent:IsShown() then UIParent:Show() end
 	UI.Ensure(true)
 	UI.Go("nueva")
-	if Cam.shots > 0 then UI.Banner(Cam.shots == 1 and "1 foto guardada" or Cam.shots .. " fotos guardadas", "Pulsa «Revelar fotos» para verlas.") end
+	if Cam.shots > 0 then UI.Banner(N(Cam.shots, "%s foto guardada", "%s fotos guardadas"), L"Pulsa «Revelar fotos» para verlas.") end
 end

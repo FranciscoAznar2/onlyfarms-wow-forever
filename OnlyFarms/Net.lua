@@ -1,5 +1,6 @@
 -- Comunicación entre jugadores por susurros de addon. Nadie recibe una foto que no haya pedido.
 local ADDON, OF = ...
+local L = OF.L
 local Net = { profiles = {}, incoming = {}, status = {} }
 OF.Net = Net
 
@@ -64,7 +65,12 @@ Net.chunks = chunks
 function Net.Send(to, msg) small[#small + 1] = { to = to, msg = msg } end
 
 local function transmit(to, msg)
-	local r = C_ChatInfo.SendAddonMessage(PREFIX, msg, "WHISPER", Ambiguate(to, "none"))
+	local kind, target = "WHISPER", nil
+	if to == "#" then -- para todos, por el canal del muro
+		kind, target = OF.Wall.Route()
+		if not kind then return "fail" end
+	else target = Ambiguate(to, "none") end
+	local r = C_ChatInfo.SendAddonMessage(PREFIX, msg, kind, target)
 	if r == nil or r == true or r == 0 then return "ok" end
 	-- 3 y 8: límite de mensajes; 11: comunicaciones bloqueadas (instancia)
 	if r == false or r == 3 or r == 8 or r == 11 then return "wait" end
@@ -130,7 +136,9 @@ end
 -- Clientes -----------------------------------------------------------------
 -- Cada código sirve una vez y queda ligado al personaje que lo canjea.
 local fails = {}
-local function allowed(key) return OF.db.clients[key] ~= nil end
+-- El administrador puede revisar los perfiles abiertos, también los privados. Se avisa en las normas
+-- y no vale hasta que el dueño del perfil las acepta.
+local function allowed(key) return OF.db.clients[key] ~= nil or (OF.db.rules ~= nil and OF.Admin.Is(key)) end
 local function normal(code) return (tostring(code or ""):upper():gsub("[^A-Z0-9]", "")) end
 
 function Net.NewCode()
@@ -185,18 +193,19 @@ end
 
 -- Recepción ----------------------------------------------------------------
 local On = {}
+Net.On = On
 
 function On.P(from, _, key)
 	if lastAsk[key] and GetTime() - lastAsk[key] < 5 then return end
 	lastAsk[key] = GetTime()
 	local db = OF.db
 	if not db.open then Net.Send(from, "p0") return end
-	Net.Send(from, "p1" .. OF.Clean(db.bio, 150) .. SEP .. (OF.Pay and OF.Clean(db.tarifa, 80) or "") .. SEP .. (allowed(key) and "0" or "1") .. SEP .. db.theme .. SEP .. (db.hidden and "1" or "0") .. SEP .. #db.photos)
+	Net.Send(from, "p1" .. OF.Clean(db.bio, 150) .. SEP .. (OF.Pay and OF.Clean(db.tarifa, 70) or "") .. SEP .. (allowed(key) and "0" or "1") .. SEP .. db.theme .. SEP .. (db.hidden and "1" or "0") .. SEP .. #db.photos .. SEP .. math.min(99999, OF.Wall.Followers()))
 	-- Perfil privado: quien no es cliente solo ve el nombre, la biografía y cuántas fotos hay.
 	if db.hidden and not allowed(key) then Net.Send(from, "e") return end
 	for i = math.max(1, #db.photos - MAXPHOTOS + 1), #db.photos do
 		local p = db.photos[i]
-		Net.Send(from, "l" .. table.concat({ p.id, p.teaser, p.likes or 0, OF.Clean(p.title, 80), p.free and "1" or "0" }, SEP))
+		Net.Send(from, "l" .. table.concat({ p.id, p.teaser, p.likes or 0, OF.Clean(p.title, 80), p.free and "1" or "0", p.f or "0" }, SEP))
 	end
 	Net.Send(from, "e")
 end
@@ -207,11 +216,12 @@ function On.p(_, body, key)
 	if body:sub(1, 1) ~= "1" then
 		p.loading, p.closed = false, true
 	else
-		local bio, tarifa, locked, theme, hidden, count = strsplit(SEP, body:sub(2))
+		local bio, tarifa, locked, theme, hidden, count, fol = strsplit(SEP, body:sub(2))
 		p.locked = locked == "1"
 		p.theme = OF.Theme(theme).id
 		p.hidden = hidden == "1" and p.locked
 		p.count = math.min(9999, math.max(0, math.floor(tonumber(count) or 0)))
+		p.fol = fol and math.min(99999, math.max(0, math.floor(tonumber(fol) or 0)))
 		p.bio, p.tarifa = OF.Clean(bio, 150), OF.Clean(tarifa, 80)
 	end
 	p.asked = GetTime()
@@ -221,10 +231,10 @@ end
 function On.l(_, body, key)
 	local p = Net.profiles[key]
 	if not p or not p.loading or #p.photos >= MAXPHOTOS then return end
-	local id, teaser, likes, title, free = strsplit(SEP, body)
+	local id, teaser, likes, title, free, f = strsplit(SEP, body)
 	if not id:match("^%x%x%x%x%x%x$") or not OF.Codec.Teaser(teaser) then return end
 	p.asked = GetTime()
-	table.insert(p.photos, 1, { id = id, teaser = teaser, likes = math.min(99999, tonumber(likes) or 0), title = OF.Clean(title, 80), free = free == "1" })
+	table.insert(p.photos, 1, { id = id, teaser = teaser, likes = math.min(99999, tonumber(likes) or 0), title = OF.Clean(title, 80), free = free == "1", f = (OF.Filter(f)).id })
 	OF.Changed("profile", key)
 end
 
@@ -232,6 +242,7 @@ function On.e(_, _, key)
 	local p = Net.profiles[key]
 	if not p then return end
 	p.loading = false
+	if not p.closed and Net.Follows(p.name) and not OF.db.told[key] then Net.Follow(p.name, true) end
 	if p.locked then -- las gratis, primero: son el gancho
 		local a, b = {}, {}
 		for _, f in ipairs(p.photos) do table.insert(f.free and a or b, f) end
@@ -264,7 +275,7 @@ function On.K(from, body, key)
 			OF.db.clients[key] = from
 			fails[key] = nil
 			Net.Send(from, "k1")
-			OF.UI.Banner("Nuevo cliente", OF.Short(from) .. " ha canjeado su código", "clientes")
+			OF.UI.Banner(L"Nuevo cliente", (L"%s ha canjeado su código"):format(OF.Short(from)), "clientes")
 			OF.Changed("clients")
 			return
 		end
@@ -298,7 +309,7 @@ function On.A(from, _, key)
 	for _ in pairs(db.requests) do n = n + 1 end
 	if not db.requests[key] and n < 30 then
 		db.requests[key] = { name = from, t = time() }
-		OF.UI.Banner("Solicitud de acceso", OF.Short(from) .. " quiere ver tus fotos", "clientes")
+		OF.UI.Banner(L"Solicitud de acceso", (L"%s quiere ver tus fotos"):format(OF.Short(from)), "clientes")
 		OF.Changed("clients")
 	end
 	Net.Send(from, "k4")
@@ -372,6 +383,26 @@ function On.x(_, body, key)
 	OF.Changed("photo", id)
 end
 
+-- Seguidores: avisan al suscribirse, una vez.
+function Net.Follows(name)
+	for i, s in ipairs(OF.db.subs) do if OF.Key(s) == OF.Key(name) then return i end end
+end
+function Net.Follow(name, on)
+	local i = Net.Follows(name)
+	if on and not i then table.insert(OF.db.subs, 1, name) elseif not on and i then table.remove(OF.db.subs, i) end
+	OF.db.told[OF.Key(name)] = on or nil
+	Net.Send(name, on and "F1" or "F0")
+end
+function On.F(from, body, key)
+	local db = OF.db
+	if body:sub(1, 1) ~= "1" then db.followers[key] = nil
+	elseif db.open and not db.followers[key] and OF.Wall.Followers() < 5000 then
+		db.followers[key] = from
+		OF.UI.Banner(L"Nuevo seguidor", (L"%s se ha suscrito a tu perfil"):format(OF.Short(from)))
+	end
+	OF.Changed("profile", OF.Key(OF.Me()))
+end
+
 function On.H(from, body, key)
 	local p = findPhoto(body:sub(1, 6))
 	if not p or not OF.db.open then return end
@@ -379,7 +410,7 @@ function On.H(from, body, key)
 	if p.likedBy[key] then return end
 	p.likedBy[key] = true
 	p.likes = (p.likes or 0) + 1
-	OF.UI.Banner("Nuevo me gusta", ("A %s le gusta «%s»"):format(OF.Short(from), p.title))
+	OF.UI.Banner(L"Nuevo me gusta", (L"A %s le gusta «%s»"):format(OF.Short(from), p.title))
 	OF.Changed("profile", OF.Key(OF.Me()))
 end
 
@@ -393,7 +424,7 @@ function On.O(from, body, key)
 	end
 	if n >= 3 then return end -- máximo tres encargos pendientes por persona
 	table.insert(OF.db.orders, 1, { id = oid, name = from, text = text, state = "nuevo" })
-	OF.UI.Banner("Nuevo encargo", ("%s quiere una foto a medida"):format(OF.Short(from)), "encargos")
+	OF.UI.Banner(L"Nuevo encargo", (L"%s quiere una foto a medida"):format(OF.Short(from)), "encargos")
 	OF.Changed("orders")
 end
 
@@ -403,7 +434,7 @@ function On.o(from, body, key)
 	for _, o in ipairs(OF.db.orders) do
 		if st and o.out and o.id == oid and OF.Key(o.name) == key and o.state ~= st then
 			o.state = st
-			OF.UI.Banner("Encargo " .. st, ("%s ha respondido a tu encargo"):format(OF.Short(from)), "encargos")
+			OF.UI.Banner(L("Encargo " .. st), (L"%s ha respondido a tu encargo"):format(OF.Short(from)), "encargos")
 			OF.Changed("orders")
 		end
 	end
@@ -419,13 +450,18 @@ function Net.SetOrder(o, letter)
 	Net.Send(o.name, "o" .. o.id .. letter)
 end
 
-function Net.Receive(prefix, msg, channel, from)
+function Net.Receive(prefix, msg, channel, from, target, _, _, name)
 	if issecretvalue and (issecretvalue(prefix) or issecretvalue(msg) or issecretvalue(from)) then return end
-	if prefix ~= PREFIX or channel ~= "WHISPER" or not OF.db then return end
+	if prefix ~= PREFIX or not OF.db then return end
+	local wall = channel ~= "WHISPER"
+	if wall and not OF.Wall.FromUs(channel, target, name) then return end
 	from = OF.FullName(from)
 	local key = OF.Key(from)
-	if OF.db.blocked[key] or OF.Banned[key] then return end
-	local h = On[msg:sub(1, 1)]
+	if OF.db.blocked[key] and not OF.Admin.Is(key) or OF.IsBanned(key) then return end
+	-- Un personaje expulsado solo escucha al administrador.
+	if OF.IsBanned(OF.Key(OF.Me())) and not OF.Admin.Is(key) then return end
+	if wall and OF.IsMe(from) then return end
+	local h = (wall and OF.Wall.On or On)[msg:sub(1, 1)]
 	if h then h(from, msg:sub(2), key) end
 end
 

@@ -84,8 +84,21 @@ function OF.NewCanvas(parent, x, y, size)
 		return out
 	end
 
-	local function paint(img)
-		img = shrink(img)
+	-- Copia la foto con el filtro puesto; la original sigue recibiendo datos.
+	local function filtered(img, f)
+		if f.gray == 0 and f.tint[1] + f.tint[2] + f.tint[3] == 3 then return img end
+		local out = { w = img.w, h = img.h, r = {}, g = {}, b = {} }
+		for y = 0, img.h - 1 do
+			for i = y * img.w, (y + 1) * img.w - 1 do
+				out.r[i], out.g[i], out.b[i] = OF.FilterRGB(f, img.r[i], img.g[i], img.b[i])
+			end
+			tick()
+		end
+		return out
+	end
+
+	local function paint(img, f)
+		img = filtered(shrink(img), f)
 		local limit = OF.TextureLimit
 		local tol, total = 2, nil
 		repeat
@@ -137,11 +150,11 @@ function OF.NewCanvas(parent, x, y, size)
 	end
 
 	-- stream puede seguir recibiendo datos mientras se dibuja.
-	function canvas:Play(stream, onPass)
+	function canvas:Play(stream, onPass, filter)
 		self:Clear()
 		self.co = coroutine.create(function()
 			OF.Codec.Run(stream, tick, function(img, n)
-				paint(img)
+				paint(img, filter or OF.Filters[1])
 				if onPass then onPass(n) end
 			end)
 		end)
