@@ -1,0 +1,13 @@
+package-as: OnlyFarms
+
+move-folders:
+  OnlyFarms/OnlyFarms: OnlyFarms
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - OnlyFarms-Revelador
+  - docs
+  - README.md

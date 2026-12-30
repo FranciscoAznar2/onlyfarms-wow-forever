@@ -1,0 +1,3 @@
+local _, OF = ...
+OF.Latido = 0
+OF.RevVersion = 2

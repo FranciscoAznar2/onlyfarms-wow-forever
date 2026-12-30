@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: |cffb58cffOnly|rFarms
+## Notes: Parodia para roleplayers: galerías de fotos del juego y encargos, en un móvil dentro de WoW Forever.
+## Version: @project-version@
+## Category: Roleplay
+## IconTexture: Interface\AddOns\OnlyFarms\img\round.tga
+## SavedVariables: OnlyFarmsDB
+## AddonCompartmentFunc: OnlyFarms_Toggle
+
+Codec.lua
+Carrete.lua
+Latido.lua
+Reel.lua
+Canvas.lua
+Net.lua
+Themes.lua
+UI.lua
+Camera.lua
+Minimap.lua
+Core.lua

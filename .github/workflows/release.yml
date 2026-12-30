@@ -1,0 +1,41 @@
+# Al subir una etiqueta v* crea el zip del addon, la release de GitHub y, si está configurado, el archivo de CurseForge.
+# Las etiquetas con "alpha" o "beta" salen como versión de prueba.
+name: Publicar
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Comprobar el código
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+          luac5.1 -p OnlyFarms/*.lua
+          if find OnlyFarms -type f ! -name '*.lua' ! -name '*.toc' ! -name '*.tga' | grep .; then
+            echo "::error::La carpeta del addon solo puede llevar .lua, .toc y .tga"; exit 1
+          fi
+
+      # v2.7.0 reconoce WoW Forever (interfaz 16001).
+      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -g forever ${{ vars.CF_PROJECT_ID && format('-p {0}', vars.CF_PROJECT_ID) || '' }}
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_API_TOKEN: ${{ github.token }}
+
+      - name: Adjuntar el revelador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr OnlyFarms-Revelador.zip OnlyFarms-Revelador
+          gh release upload "$GITHUB_REF_NAME" OnlyFarms-Revelador.zip --clobber

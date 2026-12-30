@@ -1,0 +1,21 @@
+REVELADOR DE ONLYFARMS (Windows)
+
+Solo hace falta para publicar fotos. Para ver las de otros basta con el addon.
+
+1. Instala antes el addon OnlyFarms.
+2. Extrae este zip en una carpeta que vayas a conservar, por ejemplo Documentos\OnlyFarms-Revelador.
+3. Haz doble clic en OnlyFarms.bat. Windows puede avisar de que es un archivo descargado.
+4. Se crea el acceso "OnlyFarms" en tu escritorio. A partir de ahí, usa ese acceso.
+5. Minimiza la ventana y déjala abierta mientras juegas. Se cierra sola 10 minutos después de cerrar el juego.
+
+Si no encuentra el addon, te pide la ruta de su carpeta y la recuerda.
+
+QUÉ HACE
+- Lee la carpeta Screenshots de WoW Forever y busca las fotos hechas con la cámara del addon.
+- Las convierte y las guarda en la carpeta del addon: Carrete.lua, Latido.lua e img\carrete01 a 16.tga.
+- Crea el acceso del escritorio.
+- No usa internet, no toca el juego y no modifica tus capturas.
+El código está entero en Revelador.ps1: puedes abrirlo con el Bloc de notas.
+
+PARA QUITARLO
+Cierra la ventana y borra esta carpeta y el acceso del escritorio.
