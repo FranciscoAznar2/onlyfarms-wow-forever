@@ -1,30 +1,40 @@
 # Ficha de CurseForge
 
 - **Nombre**: OnlyFarms
-- **Juego**: World of Warcraft → Addons → WoW Forever
+- **Juego**: World of Warcraft
 - **Categoría**: Roleplay
 - **Licencia**: All Rights Reserved
-- **Resumen**: In-game phone parody for roleplayers: profiles, screenshot galleries and photo requests. Spanish UI. (WoW Forever)
+- **Resumen**: In-game phone parody for roleplayers, with profiles, screenshot galleries and photo requests.
+
+CurseForge pide el inglés primero y no admite enlaces externos de descarga.
 
 ## Descripción
 
-**OnlyFarms** es un addon de humor para roleplayers de WoW Forever: un móvil dentro del juego, parodia de las apps de creadores, con perfiles, galerías de capturas y encargos entre jugadores.
+**OnlyFarms** is a comedy addon for WoW Forever roleplayers: a phone inside the game, a parody of creator apps, with profiles, screenshot galleries and photo requests between players.
 
-- Perfil cerrado, privado o público.
-- Cámara que oculta la interfaz, con poses y temporizador.
-- Encargos de fotos entre personajes.
-- Acceso por solicitud o con códigos.
-- Seis temas inspirados en Azeroth.
-- Bloqueos y denuncias.
+- Closed, private or public profile.
+- Camera that hides the interface, with poses and a timer.
+- Photo requests between characters.
+- Access by request or with one-time codes.
+- Six themes inspired by Azeroth.
+- Blocking and reporting.
+
+Type `/of` to open it. Both players need the addon and must be online. The interface is in Spanish.
+
+**Content.** Galleries only accept screenshots taken with the addon's camera. In-game underwear at most, no sexual content.
+
+**Publishing photos.** Viewing photos only needs this addon. Publishing your own also needs an optional Windows script that passes your screenshots to the addon. It is not included in this file; the author distributes it separately with its source code.
+
+Free. It handles no payments. Beta version. Unofficial parody, not affiliated with Blizzard Entertainment or OnlyFans.
+
+### Español
+
+**OnlyFarms** es un addon de humor para roleplayers de WoW Forever: un móvil dentro del juego, parodia de las apps de creadores, con perfiles, galerías de capturas y encargos entre jugadores.
 
 Escribe `/of` para abrirlo. Los dos jugadores necesitan el addon y estar conectados.
 
-**Contenido.** El carrete solo admite capturas hechas con la cámara del addon. Como máximo, la ropa interior del propio juego. Nada de contenido sexual.
+**Contenido.** Las galerías solo admiten capturas hechas con la cámara del addon. Como máximo, la ropa interior del juego. Nada de contenido sexual.
 
-**Publicar fotos.** Ver fotos solo requiere el addon. Para publicar las tuyas hace falta un script opcional para Windows que pasa tus capturas al addon. No va incluido en este archivo: está, con su código, en el repositorio de GitHub.
+**Publicar fotos.** Para ver fotos basta con el addon. Para publicar las tuyas hace falta además un script opcional para Windows, que no va incluido en este archivo y que el autor distribuye aparte con su código.
 
-Es gratuito y no gestiona pagos. Parodia no oficial, sin relación con Blizzard Entertainment ni con OnlyFans.
-
-### English
-
-A comedy addon for WoW Forever roleplayers: an in-game phone with profiles, screenshot galleries and photo requests. Viewing only needs the addon. Publishing your own screenshots needs an optional Windows script, not bundled here, with its source on GitHub. In-game underwear at most, no sexual content. Free, handles no payments. The interface is in Spanish.
+Gratuito y sin pagos. Versión beta. Parodia no oficial, sin relación con Blizzard Entertainment ni con OnlyFans.
